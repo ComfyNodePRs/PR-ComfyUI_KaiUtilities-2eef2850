@@ -224,12 +224,12 @@ function getPreviewArea(node) {
     const x = margin;
     const w = Math.max(0, node.size[0] - margin * 2);
 
-    // Dynamic preview height: scales with node size, clamped to reasonable range.
-    // This ensures the preview grows/shrinks when the user resizes the node.
+    // Dynamic preview height: scales with node size to fill available space
+    // below the widgets. Trigger words and other widgets have fixed height,
+    // so all extra vertical space goes to the preview.
     const minHeight = 80;
-    const maxHeight = 400;
-    const preferredHeight = node.size[1] * 0.35; // 35% of node height
-    const h = Math.max(minHeight, Math.min(maxHeight, preferredHeight));
+    const preferredHeight = node.size[1] * 0.55; // 55% of node height
+    const h = Math.max(minHeight, preferredHeight);
 
     const y = node.size[1] - h - 10;
     return { x, y, w, h };
