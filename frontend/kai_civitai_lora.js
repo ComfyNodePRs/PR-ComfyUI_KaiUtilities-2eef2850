@@ -94,6 +94,10 @@ function addCivitaiWidgets(node) {
         multiline: true,
     });
     node.civitai_triggers.disabled = true;
+    // Give the trigger words widget enough height to show multiple lines
+    node.civitai_triggers.computeSize = function(width) {
+        return [width, 70];
+    };
 
     // Track last lora_name to detect changes and reset state
     const loraWidget = node.widgets.find(w => w.name === "lora_name");
@@ -114,8 +118,8 @@ function addCivitaiWidgets(node) {
     }
 
     // Adjust node size to accommodate preview area
-    // Minimum: widgets (~140) + min preview (80) + margins (~40)
-    node.size[1] = Math.max(node.size[1], 260);
+    // Minimum: widgets (~30+30+70=130) + min preview (80) + margins (~40)
+    node.size[1] = Math.max(node.size[1], 300);
 }
 
 async function doFetch(node, force = false) {
