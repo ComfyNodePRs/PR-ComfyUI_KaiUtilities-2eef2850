@@ -23,3 +23,7 @@ htmlcov/
 .serena/
 .claude/
 
+# Local development docs
+CLAUDE.md
+DEVELOPMENT_NOTES.md
+
