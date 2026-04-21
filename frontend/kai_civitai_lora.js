@@ -159,6 +159,7 @@ async function doFetch(node, force = false) {
         }
 
         const data = await resp.json();
+        console.log("[KaiCivitaiLoRA DIAG] Fetch response:", JSON.stringify(data, null, 2));
 
         if (!data.success) {
             const msg = data.error || "Unknown error";
@@ -175,6 +176,7 @@ async function doFetch(node, force = false) {
         }
 
         node.civitai_cache = data.data;
+        console.log("[KaiCivitaiLoRA DIAG] Set node.civitai_cache:", node.civitai_cache);
         node.civitai_image_index = 0;
         node.civitai_nsfw_unblurred = {};
         updateUI(node);
@@ -194,14 +196,20 @@ async function doFetch(node, force = false) {
 
 function updateUI(node) {
     const cache = node.civitai_cache;
+    console.log("[KaiCivitaiLoRA DIAG] updateUI called. cache=", cache);
     if (!cache) {
+        console.log("[KaiCivitaiLoRA DIAG] cache is falsy, clearing triggers");
         node.civitai_triggers.value = "";
         updateButtonLabel(node);
         return;
     }
 
-    const triggers = cache.triggerWords || [];
-    node.civitai_triggers.value = Array.isArray(triggers) ? triggers.join(", ") : "";
+    const triggers = cache.triggerWords;
+    console.log("[KaiCivitaiLoRA DIAG] cache.triggerWords raw=", triggers, "type=", typeof triggers, "isArray=", Array.isArray(triggers));
+    const value = Array.isArray(triggers) ? triggers.join(", ") : "";
+    console.log("[KaiCivitaiLoRA DIAG] Setting triggers value to:", JSON.stringify(value));
+    node.civitai_triggers.value = value;
+    console.log("[KaiCivitaiLoRA DIAG] After set, widget.value=", JSON.stringify(node.civitai_triggers.value));
 
     updateButtonLabel(node);
 }

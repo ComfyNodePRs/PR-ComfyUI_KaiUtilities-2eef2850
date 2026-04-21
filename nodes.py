@@ -58,8 +58,12 @@ class KaiCivitaiLoRALoader(LoraLoader):
         civitai_json = ""
         if cache:
             words = cache.get("triggerWords")
+            print(f"[KaiCivitaiLoRA DIAG] Node backend: cache found for {lora_name}, triggerWords={words!r}")
             if isinstance(words, list):
                 trigger_words = ", ".join(str(w) for w in words)
             civitai_json = json.dumps(cache)
+        else:
+            print(f"[KaiCivitaiLoRA DIAG] Node backend: NO cache found for {lora_name}")
 
+        print(f"[KaiCivitaiLoRA DIAG] Node backend: returning trigger_words={trigger_words!r}")
         return (model_out, clip_out, trigger_words, civitai_json)
