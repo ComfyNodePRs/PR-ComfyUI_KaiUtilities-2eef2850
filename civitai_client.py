@@ -97,6 +97,7 @@ async def download_image(url: str, dest_path: str) -> bool:
         async with session.get(url, **kwargs) as response:
             if response.status != 200:
                 return False
+            os.makedirs(os.path.dirname(dest_path), exist_ok=True)
             with open(dest_path, "wb") as f:
                 async for chunk in response.content.iter_chunked(8192):
                     f.write(chunk)
