@@ -1,4 +1,5 @@
 import { app } from "../../scripts/app.js";
+import { ComfyWidgets } from "../../scripts/widgets.js";
 
 const EXTENSION_NAME = "ComfyUI.KaiCivitaiLoRA";
 const API_BASE = "/kai/civitai";
@@ -90,14 +91,12 @@ function addCivitaiWidgets(node) {
     });
 
     // Trigger words text widget (read-only display)
-    node.civitai_triggers = node.addWidget("text", "triggers", "", () => {}, {
-        multiline: true,
-    });
-    node.civitai_triggers.disabled = true;
-    // Give the trigger words widget enough height to show multiple lines
-    node.civitai_triggers.computeSize = function(width) {
-        return [width, 70];
-    };
+    // Use ComfyWidgets.STRING for proper multiline <textarea> rendering
+    const triggerWidget = ComfyWidgets["STRING"](node, "triggers", ["STRING", { multiline: true }], app);
+    node.civitai_triggers = triggerWidget.widget;
+    node.civitai_triggers.inputEl.readOnly = true;
+    node.civitai_triggers.inputEl.style.border = "none";
+    node.civitai_triggers.inputEl.style.backgroundColor = "transparent";
 
     // Track last lora_name to detect changes and reset state
     const loraWidget = node.widgets.find(w => w.name === "lora_name");
@@ -228,14 +227,17 @@ function getPreviewArea(node) {
     const x = margin;
     const w = Math.max(0, node.size[0] - margin * 2);
 
-    // Dynamic preview height: scales with node size to fill available space
-    // below the widgets. Trigger words and other widgets have fixed height,
-    // so all extra vertical space goes to the preview.
-    const minHeight = 80;
-    const preferredHeight = node.size[1] * 0.55; // 55% of node height
-    const h = Math.max(minHeight, preferredHeight);
+    // Ensure preview area does not overlap with widgets.
+    // Approximate widget area height: 5 widgets * ~30px + trigger textarea ~70px
+    // plus LiteGraph spacing ~= 240px. We reserve 250px for the widget area.
+    const minPreviewY = 250;
+    const maxPreviewHeight = Math.max(0, node.size[1] - minPreviewY - margin);
 
-    const y = node.size[1] - h - 10;
+    const minHeight = 80;
+    const preferredHeight = node.size[1] * 0.40; // 40% of node height
+    const h = Math.max(minHeight, Math.min(maxPreviewHeight, preferredHeight));
+
+    const y = node.size[1] - h - margin;
     return { x, y, w, h };
 }
 
