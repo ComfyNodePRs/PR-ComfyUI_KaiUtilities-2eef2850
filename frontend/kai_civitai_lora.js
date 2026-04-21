@@ -95,6 +95,24 @@ function addCivitaiWidgets(node) {
     });
     node.civitai_triggers.disabled = true;
 
+    // Track last lora_name to detect changes and reset state
+    const loraWidget = node.widgets.find(w => w.name === "lora_name");
+    if (loraWidget) {
+        const origCallback = loraWidget.callback;
+        loraWidget.callback = function(value) {
+            if (origCallback) origCallback.apply(this, arguments);
+            if (node.civitai_lastLora !== value) {
+                node.civitai_lastLora = value;
+                node.civitai_cache = null;
+                node.civitai_image_index = 0;
+                node.civitai_nsfw_unblurred = {};
+                if (node.civitai_triggers) node.civitai_triggers.value = "";
+                updateButtonLabel(node);
+                node.setDirtyCanvas(true, true);
+            }
+        };
+    }
+
     // Adjust node size to accommodate preview area
     node.size[1] = Math.max(node.size[1], PREVIEW_HEIGHT + 180);
 }
