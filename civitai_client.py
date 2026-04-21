@@ -4,6 +4,8 @@ import os
 
 import aiohttp
 
+from .config import get_proxy_url, get_timeout
+
 # Module-level in-memory hash cache: filepath:mtime -> hash
 _hash_cache: dict[str, str] = {}
 
@@ -11,19 +13,17 @@ _hash_cache: dict[str, str] = {}
 _session: aiohttp.ClientSession | None = None
 
 CIVITAI_API_URL = "https://civitai.com/api/v1/model-versions/by-hash"
-REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 
 def get_session() -> aiohttp.ClientSession:
     """Get or create a shared aiohttp ClientSession.
 
-    trust_env=True allows aiohttp to read HTTP_PROXY/HTTPS_PROXY env vars,
-    which is required in regions where Civitai is blocked.
+    Proxy is read from config.json or environment variables.
     """
     global _session
     if _session is None or _session.closed:
         _session = aiohttp.ClientSession(
-            timeout=REQUEST_TIMEOUT,
+            timeout=aiohttp.ClientTimeout(total=get_timeout()),
             trust_env=True,
         )
     return _session
@@ -73,7 +73,11 @@ async def fetch_model_by_hash(file_hash: str) -> dict:
     """
     session = get_session()
     url = f"{CIVITAI_API_URL}/{file_hash}"
-    async with session.get(url) as response:
+    proxy = get_proxy_url()
+    kwargs = {}
+    if proxy:
+        kwargs["proxy"] = proxy
+    async with session.get(url, **kwargs) as response:
         response.raise_for_status()
         data = await response.json()
         return data
@@ -85,8 +89,12 @@ async def download_image(url: str, dest_path: str) -> bool:
     Returns True on success, False on failure.
     """
     session = get_session()
+    proxy = get_proxy_url()
+    kwargs = {}
+    if proxy:
+        kwargs["proxy"] = proxy
     try:
-        async with session.get(url) as response:
+        async with session.get(url, **kwargs) as response:
             if response.status != 200:
                 return False
             with open(dest_path, "wb") as f:

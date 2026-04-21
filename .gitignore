@@ -27,3 +27,6 @@ htmlcov/
 CLAUDE.md
 DEVELOPMENT_NOTES.md
 
+# User configuration (copy from config.json.example)
+config.json
+

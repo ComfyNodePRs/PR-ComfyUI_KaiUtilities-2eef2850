@@ -1,0 +1,6 @@
+{
+  "civitai": {
+    "proxy": "http://127.0.0.1:7890",
+    "timeout_seconds": 30
+  }
+}
