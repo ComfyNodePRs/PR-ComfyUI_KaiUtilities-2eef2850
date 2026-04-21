@@ -11,7 +11,7 @@ _hash_cache: dict[str, str] = {}
 _session: aiohttp.ClientSession | None = None
 
 CIVITAI_API_URL = "https://civitai.com/api/v1/model-versions/by-hash"
-REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=10)
+REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=30)
 
 
 def get_session() -> aiohttp.ClientSession:
