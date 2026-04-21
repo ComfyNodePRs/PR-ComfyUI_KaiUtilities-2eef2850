@@ -34,6 +34,13 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _err_msg(e: Exception) -> str:
+    """Return a non-empty error message. Some exceptions (e.g. TimeoutError)
+    have an empty str() by default; fall back to repr() in that case."""
+    msg = str(e)
+    return msg if msg else repr(e)
+
+
 def _normalize_civitai_response(raw: dict, file_hash: str) -> dict:
     """Convert Civitai API response to our cache schema."""
     model = raw.get("model") or {}
@@ -90,7 +97,7 @@ async def _do_fetch(lora_path: str, file_hash: str, force: bool = False) -> dict
         if e.status == 404:
             placeholder = {
                 "hash": file_hash,
-                "error": str(e),
+                "error": _err_msg(e),
                 "fetched_at": _now_iso(),
                 "triggerWords": [],
                 "images": [],
@@ -143,7 +150,7 @@ async def fetch_civitai_info(request):
     try:
         file_hash = await compute_file_hash(lora_path)
     except Exception as e:
-        return web.json_response({"success": False, "error": f"Hash failed: {e}"}, status=500)
+        return web.json_response({"success": False, "error": f"Hash failed: {_err_msg(e)}"}, status=500)
 
     # Get or create lock atomically with refcount
     async with _fetching_locks_lock:
@@ -166,9 +173,9 @@ async def fetch_civitai_info(request):
                             "data": cached,
                             "cached": True,
                         }, status=404)
-                return web.json_response({"success": False, "error": str(e)}, status=e.status)
+                return web.json_response({"success": False, "error": _err_msg(e)}, status=e.status)
             except Exception as e:
-                return web.json_response({"success": False, "error": str(e)}, status=500)
+                return web.json_response({"success": False, "error": _err_msg(e)}, status=500)
     finally:
         # Clean up lock when refcount reaches zero
         async with _fetching_locks_lock:

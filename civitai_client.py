@@ -15,10 +15,17 @@ REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=10)
 
 
 def get_session() -> aiohttp.ClientSession:
-    """Get or create a shared aiohttp ClientSession."""
+    """Get or create a shared aiohttp ClientSession.
+
+    trust_env=True allows aiohttp to read HTTP_PROXY/HTTPS_PROXY env vars,
+    which is required in regions where Civitai is blocked.
+    """
     global _session
     if _session is None or _session.closed:
-        _session = aiohttp.ClientSession(timeout=REQUEST_TIMEOUT)
+        _session = aiohttp.ClientSession(
+            timeout=REQUEST_TIMEOUT,
+            trust_env=True,
+        )
     return _session
 
 
