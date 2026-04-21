@@ -114,7 +114,8 @@ function addCivitaiWidgets(node) {
     }
 
     // Adjust node size to accommodate preview area
-    node.size[1] = Math.max(node.size[1], PREVIEW_HEIGHT + 180);
+    // Minimum: widgets (~140) + min preview (80) + margins (~40)
+    node.size[1] = Math.max(node.size[1], 260);
 }
 
 async function doFetch(node, force = false) {
@@ -221,9 +222,16 @@ function getPreviewArea(node) {
     // add node.pos (the canvas is already translated to the node origin).
     const margin = 10;
     const x = margin;
-    const y = node.size[1] - PREVIEW_HEIGHT - 20;
-    const w = node.size[0] - margin * 2;
-    const h = PREVIEW_HEIGHT;
+    const w = Math.max(0, node.size[0] - margin * 2);
+
+    // Dynamic preview height: scales with node size, clamped to reasonable range.
+    // This ensures the preview grows/shrinks when the user resizes the node.
+    const minHeight = 80;
+    const maxHeight = 400;
+    const preferredHeight = node.size[1] * 0.35; // 35% of node height
+    const h = Math.max(minHeight, Math.min(maxHeight, preferredHeight));
+
+    const y = node.size[1] - h - 10;
     return { x, y, w, h };
 }
 
