@@ -198,10 +198,12 @@ function logMessage(node, message) {
 }
 
 function getPreviewArea(node) {
-    // Calculate preview area position (below widgets, above outputs)
+    // Calculate preview area position relative to node top-left.
+    // onDrawForeground draws in local node coordinates, so we must NOT
+    // add node.pos (the canvas is already translated to the node origin).
     const margin = 10;
-    const x = node.pos[0] + margin;
-    const y = node.pos[1] + node.size[1] - PREVIEW_HEIGHT - 20;
+    const x = margin;
+    const y = node.size[1] - PREVIEW_HEIGHT - 20;
     const w = node.size[0] - margin * 2;
     const h = PREVIEW_HEIGHT;
     return { x, y, w, h };
